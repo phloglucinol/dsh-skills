@@ -1,0 +1,309 @@
+{
+  "canvas": {
+    "font": 20,
+    "col_gap": 95,
+    "print_width_cm": 21.5
+  },
+  "styles": {
+    "attn": "#DCE9F7",
+    "norm": "#E2F0D9",
+    "ff": "#FBE5D6",
+    "io": "#F2DCDB",
+    "head": "#EDEDED",
+    "exec": "#E4DFEC",
+    "out": "#D9EAD3",
+    "container": "#F3F3F4"
+  },
+  "columns": [
+    {
+      "id": "enc",
+      "title": "图编码器（节点 + 边 + 全局）",
+      "items": [
+        {
+          "type": "box",
+          "key": "emb",
+          "style": "io",
+          "lines": [
+            "输入嵌入层",
+            "节点 152→256 · 边 19→128"
+          ]
+        },
+        {
+          "type": "plus",
+          "key": "cadd",
+          "left": "条件向量 c"
+        },
+        {
+          "type": "container",
+          "key": "mpnn",
+          "label": "消息传递 ×4",
+          "items": [
+            {
+              "type": "box",
+              "key": "mp",
+              "style": "attn",
+              "lines": [
+                "边感知消息传递（GINE）"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "n1",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "f1",
+              "style": "ff",
+              "lines": [
+                "前馈网络层"
+              ],
+              "dims": "64×1024"
+            },
+            {
+              "type": "box",
+              "key": "n2",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "key": "gat",
+          "label": "Transformer×2",
+          "items": [
+            {
+              "type": "box",
+              "key": "ga",
+              "style": "attn",
+              "lines": [
+                "多头自注意力 8 头"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "n3",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "f2",
+              "style": "ff",
+              "lines": [
+                "前馈网络层"
+              ],
+              "dims": "(64+80+1)×1024"
+            },
+            {
+              "type": "box",
+              "key": "n4",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "key": "aux",
+          "style": "head",
+          "lines": [
+            "辅助头 节点 · 边 · 图分类"
+          ],
+          "dims": "64·80·16"
+        },
+        {
+          "type": "text",
+          "key": "hout",
+          "lines": [
+            "h_node · h_edge · h_G"
+          ],
+          "bold": true
+        }
+      ],
+      "lane": "left"
+    },
+    {
+      "id": "dec",
+      "title": "指针解码器（主任务）",
+      "items": [
+        {
+          "type": "box",
+          "key": "xin",
+          "style": "io",
+          "lines": [
+            "查询嵌入 x（位置 + 段）",
+            "槽 · 边 · 节点块"
+          ]
+        },
+        {
+          "type": "plus",
+          "key": "tadd",
+          "left": "段落嵌入"
+        },
+        {
+          "type": "box",
+          "key": "tok_slot",
+          "style": "head",
+          "lines": [
+            "槽 token = query+c+h_G + x块"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "tok_bond",
+          "style": "head",
+          "lines": [
+            "边 token = h_edge + x块"
+          ],
+          "connect": "stub"
+        },
+        {
+          "type": "box",
+          "key": "tok_atom",
+          "style": "head",
+          "lines": [
+            "节点 token = h_node + x块"
+          ],
+          "connect": "stub"
+        },
+        {
+          "type": "container",
+          "key": "vnet",
+          "label": "Transformer×2",
+          "items": [
+            {
+              "type": "box",
+              "key": "sa",
+              "style": "attn",
+              "lines": [
+                "多头自注意力 8 头"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "m1",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "f3",
+              "style": "ff",
+              "lines": [
+                "前馈网络层"
+              ],
+              "dims": "(3+80+64)×1024"
+            },
+            {
+              "type": "box",
+              "key": "m2",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "key": "vel",
+          "style": "head",
+          "lines": [
+            "输出层 logits",
+            "逐 token 打分 · pointer 注意力"
+          ],
+          "dims": "R^512"
+        },
+        {
+          "type": "box",
+          "key": "proj",
+          "style": "exec",
+          "lines": [
+            "argmax / top-k 投影"
+          ],
+          "dims": "离散输出"
+        },
+        {
+          "type": "box",
+          "key": "exec",
+          "style": "exec",
+          "lines": [
+            "后处理器",
+            "去重 · 约束校验"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "prod",
+          "style": "out",
+          "lines": [
+            "输出序列",
+            "去重 · 置信度排序"
+          ]
+        }
+      ],
+      "lane": "right"
+    }
+  ],
+  "residuals": [
+    {
+      "below": "enc.cadd",
+      "into": "enc.mpnn.mp",
+      "enter": "enc.mpnn.n1",
+      "side": -1
+    },
+    {
+      "below": "enc.mpnn.n1",
+      "into": "enc.mpnn.f1",
+      "enter": "enc.mpnn.n2",
+      "side": -1
+    },
+    {
+      "below": "enc.mpnn",
+      "into": "enc.gat.ga",
+      "enter": "enc.gat.n3",
+      "side": -1
+    },
+    {
+      "below": "enc.gat.n3",
+      "into": "enc.gat.f2",
+      "enter": "enc.gat.n4",
+      "side": -1
+    },
+    {
+      "below": "dec.tok_slot",
+      "into": "dec.vnet.sa",
+      "enter": "dec.vnet.m1",
+      "side": 1
+    },
+    {
+      "below": "dec.vnet.m1",
+      "into": "dec.vnet.f3",
+      "enter": "dec.vnet.m2",
+      "side": 1
+    }
+  ],
+  "links": [
+    {
+      "from": "enc.hout",
+      "to": [
+        "dec.tok_slot",
+        "dec.tok_bond",
+        "dec.tok_atom"
+      ]
+    }
+  ]
+}

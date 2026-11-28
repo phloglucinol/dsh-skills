@@ -1,0 +1,99 @@
+{
+  "canvas": {
+    "font": 20,
+    "print_width_cm": 9.0
+  },
+  "styles": {
+    "attn": "#DCE9F7",
+    "norm": "#E2F0D9",
+    "ff": "#FBE5D6",
+    "io": "#F2DCDB",
+    "container": "#F3F3F4"
+  },
+  "columns": [
+    {
+      "id": "enc",
+      "title": "编码器（Transformer）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "in",
+          "style": "io",
+          "lines": [
+            "输入嵌入 Input Embedding"
+          ]
+        },
+        {
+          "type": "plus",
+          "key": "pe",
+          "left": "位置编码"
+        },
+        {
+          "type": "container",
+          "key": "nx",
+          "label": "N×",
+          "items": [
+            {
+              "type": "box",
+              "key": "mha",
+              "style": "attn",
+              "lines": [
+                "多头自注意力 8 头"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "n1",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ],
+              "connect": "stub"
+            },
+            {
+              "type": "box",
+              "key": "ff",
+              "style": "ff",
+              "lines": [
+                "前馈网络 Feed Forward"
+              ],
+              "dims": "145×256"
+            },
+            {
+              "type": "box",
+              "key": "n2",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ],
+              "connect": "stub"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "key": "out",
+          "lines": [
+            "h_atom · h_bond · h_G"
+          ],
+          "bold": true
+        }
+      ]
+    }
+  ],
+  "residuals": [
+    {
+      "below": "enc.pe",
+      "into": "enc.nx.mha",
+      "enter": "enc.nx.n1",
+      "side": -1
+    },
+    {
+      "below": "enc.nx.n1",
+      "into": "enc.nx.ff",
+      "enter": "enc.nx.n2",
+      "side": -1
+    }
+  ]
+}

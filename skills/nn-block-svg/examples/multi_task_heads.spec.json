@@ -1,0 +1,216 @@
+{
+  "canvas": {
+    "font": 20,
+    "col_gap": 55,
+    "print_width_cm": 25.0
+  },
+  "styles": {
+    "attn": "#DCE9F7",
+    "norm": "#E2F0D9",
+    "ff": "#FBE5D6",
+    "io": "#F2DCDB",
+    "head": "#EDEDED",
+    "exec": "#E4DFEC",
+    "out": "#D9EAD3",
+    "ar": "#FDE9D9",
+    "rank": "#E7E6F3",
+    "container": "#F3F3F4",
+    "gen": "#DBE8F7"
+  },
+  "columns": [
+    {
+      "id": "enc",
+      "title": "共享编码器（三个头共用）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "in",
+          "style": "io",
+          "lines": [
+            "输入嵌入 + 条件 c",
+            "节点 152→256 · 边 19→128"
+          ]
+        },
+        {
+          "type": "container",
+          "key": "body",
+          "label": "",
+          "items": [
+            {
+              "type": "box",
+              "key": "mp",
+              "style": "attn",
+              "lines": [
+                "边感知消息传递 ×4（GINE）"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "ga",
+              "style": "attn",
+              "lines": [
+                "全局注意力 ×2（8 头）"
+              ],
+              "dims": "145×256"
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "key": "aux",
+          "style": "head",
+          "lines": [
+            "辅助头 节点 · 边 · 图分类"
+          ]
+        },
+        {
+          "type": "text",
+          "key": "hout",
+          "lines": [
+            "h_node · h_edge · h_G（256）"
+          ],
+          "bold": true
+        }
+      ]
+    },
+    {
+      "id": "arms",
+      "title": "任务头（三个，择一训练）",
+      "lane": "right",
+      "items": [
+        {
+          "type": "container",
+          "key": "rank",
+          "label": "",
+          "items": [
+            {
+              "type": "box",
+              "key": "enum",
+              "style": "rank",
+              "lines": [
+                "头③ 打分头（备选）",
+                "枚举候选：类别 × 参数 × 取值"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "score",
+              "style": "rank",
+              "lines": [
+                "MLP 打分，样本内 softmax",
+                "多正例 listwise CE"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "container",
+          "key": "ar",
+          "label": "",
+          "items": [
+            {
+              "type": "box",
+              "key": "dec",
+              "style": "ar",
+              "lines": [
+                "头② 自回归头（基线）",
+                "decoder ×2，起始 token = h_G + c"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "seq",
+              "style": "ar",
+              "lines": [
+                "输出序列：类别 → 参数 → 取值",
+                "teacher forcing CE · beam=5"
+              ]
+            }
+          ],
+          "connect": "none"
+        },
+        {
+          "type": "container",
+          "key": "gen",
+          "label": "",
+          "items": [
+            {
+              "type": "box",
+              "key": "tok",
+              "style": "gen",
+              "lines": [
+                "头① 生成头（主任务）",
+                "token = 三路摘要 + 查询块"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "vt",
+              "style": "gen",
+              "lines": [
+                "解码网络（2× Transformer）",
+                "pointer 跨注意力"
+              ],
+              "dims": "R^512"
+            }
+          ],
+          "connect": "none"
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "title": "投影与后处理（三个头共用）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "proj",
+          "style": "exec",
+          "lines": [
+            "投影 → 候选输出 ×10",
+            "argmax / 序列解码 / top-k"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "exec",
+          "style": "exec",
+          "lines": [
+            "后处理器：去重 · 约束，硬校验",
+            "合法性 · 一致性 · 唯一性"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "cand",
+          "style": "out",
+          "lines": [
+            "输出结果（key 去重）",
+            "采样频率 / beam / 打分排序"
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "enc.hout",
+      "to": [
+        "arms.gen.tok",
+        "arms.ar.dec",
+        "arms.rank.enum"
+      ]
+    },
+    {
+      "from": [
+        "arms.rank.score",
+        "arms.ar.seq",
+        "arms.gen.vt"
+      ],
+      "to": "post.proj"
+    }
+  ],
+  "residuals": []
+}

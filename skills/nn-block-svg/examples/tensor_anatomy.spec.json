@@ -1,0 +1,325 @@
+{
+  "canvas": {
+    "font": 20,
+    "col_gap": 42,
+    "print_width_cm": 28.0
+  },
+  "styles": {
+    "feat": "#F3F3F4",
+    "emb": "#F2DCDB",
+    "enc": "#DCE9F7",
+    "tgt": "#DBE8F7",
+    "loss": "#FBE5D6",
+    "out": "#D9EAD3",
+    "container": "#F3F3F4"
+  },
+  "columns": [
+    {
+      "id": "feat",
+      "title": "预计算特征（逐节点，固定顺序）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "f7",
+          "style": "feat",
+          "lines": [
+            "质量标志 3（缺失 · 噪声 · 掩码）"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f6",
+          "style": "feat",
+          "lines": [
+            "几何 7（面积 · 体积 · 密度等）"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f5",
+          "style": "feat",
+          "lines": [
+            "环境标志 53 → Linear 8"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f4",
+          "style": "feat",
+          "lines": [
+            "局部结构 12 + 距离 1"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f3",
+          "style": "feat",
+          "lines": [
+            "统计量 3（均值 · 方差 · 峰度）"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f2",
+          "style": "feat",
+          "lines": [
+            "数值描述符 6（归一化后）"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "f1",
+          "style": "feat",
+          "lines": [
+            "类别嵌入 7×16=112"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "concat",
+          "style": "emb",
+          "lines": [
+            "拼接 → 节点特征 152 维"
+          ],
+          "connect": "close"
+        }
+      ],
+      "gap_after": 56
+    },
+    {
+      "id": "tens",
+      "title": "张量化（pad 64/80 + mask）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "atom",
+          "style": "emb",
+          "lines": [
+            "节点特征 152 → Linear 256",
+            "64×256"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "bond",
+          "style": "emb",
+          "lines": [
+            "边特征 19 → Linear 128",
+            "80×128"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "ctx",
+          "style": "emb",
+          "lines": [
+            "条件 c → 256（域 · 任务 · 数据集）",
+            "缺失=unknown；dropout 0.3"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "encoder",
+          "style": "enc",
+          "lines": [
+            "编码器：消息传递 ×4 → 全局注意力 ×2",
+            "CLS ← c"
+          ],
+          "dims": "145×256"
+        },
+        {
+          "type": "text",
+          "key": "hout",
+          "lines": [
+            "h_node · h_edge · h_G（256）"
+          ],
+          "bold": true
+        }
+      ]
+    },
+    {
+      "id": "tgt",
+      "title": "训练目标（多块分解，带 mask）",
+      "lane": "right",
+      "items": [
+        {
+          "type": "box",
+          "key": "xb",
+          "style": "tgt",
+          "lines": [
+            "边标签块 80×6 = 480",
+            "{无, 类别 1–5}"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "xa",
+          "style": "tgt",
+          "lines": [
+            "节点标签块 64×3 = 192",
+            "{无, 正例, 负例}"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "xs",
+          "style": "tgt",
+          "lines": [
+            "槽块 K=3：(2+2+41+64+4)×3=333",
+            "存在 · 方向 · 类别 · 节点 · 边"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "x1",
+          "style": "tgt",
+          "lines": [
+            "x₁ ∈ R^1005（对齐后的标签）"
+          ],
+          "connect": "stub"
+        },
+        {
+          "type": "box",
+          "key": "x0",
+          "style": "tgt",
+          "lines": [
+            "x₀ = 掩码占位（无标签处）"
+          ]
+        },
+        {
+          "type": "plus",
+          "key": "tau",
+          "left": "m ∈ {0,1}"
+        },
+        {
+          "type": "box",
+          "key": "xt",
+          "style": "tgt",
+          "lines": [
+            "x = m ⊙ x₁ + (1−m) ⊙ x₀",
+            "→ 监督目标（只在有标签处）"
+          ]
+        }
+      ],
+      "gap_after": 56
+    },
+    {
+      "id": "loss",
+      "title": "损失（任务掩码 × 样本权重）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "l4",
+          "style": "loss",
+          "lines": [
+            "L_reg：L2 正则 · 规模惩罚"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "l3",
+          "style": "loss",
+          "lines": [
+            "L_node CE · L_edge BCE（有标签处）"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "l2",
+          "style": "loss",
+          "lines": [
+            "L_rank = 平衡 BCE + 组内 listwise"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "l1",
+          "style": "loss",
+          "lines": [
+            "L_main：CE · listwise CE · MSE",
+            "按任务掩码逐项求和"
+          ],
+          "connect": "close"
+        },
+        {
+          "type": "box",
+          "key": "lt",
+          "style": "out",
+          "lines": [
+            "L_total = Σⱼ λⱼ · mⱼ · Lⱼ"
+          ],
+          "connect": "stub"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "feat.f1",
+        "feat.f2",
+        "feat.f3",
+        "feat.f4",
+        "feat.f5",
+        "feat.f6",
+        "feat.f7"
+      ],
+      "to": "feat.concat"
+    },
+    {
+      "from": "feat.concat",
+      "to": "tens.atom"
+    },
+    {
+      "from": [
+        "tens.atom",
+        "tens.bond",
+        "tens.ctx"
+      ],
+      "to": "tens.encoder"
+    },
+    {
+      "from": "tens.hout",
+      "to": "tgt.xt"
+    },
+    {
+      "from": [
+        "tgt.xb",
+        "tgt.xa",
+        "tgt.xs"
+      ],
+      "to": "tgt.x1"
+    },
+    {
+      "from": [
+        "loss.l4",
+        "loss.l3",
+        "loss.l2",
+        "loss.l1"
+      ],
+      "to": "loss.lt"
+    },
+    {
+      "from": "tgt.xt",
+      "to": "loss.l1"
+    }
+  ]
+}

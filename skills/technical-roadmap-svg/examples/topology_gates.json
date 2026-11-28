@@ -1,0 +1,14 @@
+{"canvas": {"width": 940, "font_size": 22, "print_width_cm": 14.65},
+ "stages": [
+  {"label": "阶段一　建模", "flow": [
+    {"id": "inp", "type": "full", "lines": ["样本纳入与预处理"]},
+    {"id": "fit", "type": "full", "lines": ["拟合模型"]},
+    {"id": "g1", "type": "gate", "text": "拟合是否收敛？", "pass_label": "是", "fail": {"label": "否", "to": "fit"}}
+  ]},
+  {"label": "阶段二　检验", "flow": [
+    {"id": "g2", "type": "gate", "text": "残差是否满足假设？", "pass_label": "满足"},
+    {"id": "steps", "type": "row", "link": "chain", "boxes": [{"lines": ["稳健估计"]}, {"lines": ["重抽样检验"]}]},
+    {"id": "g3", "type": "gate", "text": "结果是否稳健？", "pass_label": "稳健"},
+    {"id": "par", "type": "row", "boxes": [{"lines": ["亚组分析"]}, {"lines": ["外部验证"]}]}
+  ]}
+ ]}

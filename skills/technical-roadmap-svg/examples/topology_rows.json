@@ -1,0 +1,16 @@
+{"canvas": {"width": 940, "font_size": 22, "print_width_cm": 14.65},
+ "stages": [
+  {"label": "阶段一　数据与样本", "flow": [
+    {"id": "inputs", "type": "row", "boxes": [{"lines": ["临床样本采集"]}, {"lines": ["公共数据库纳入"]}, {"lines": ["随访数据整理"]}]},
+    {"id": "coh", "type": "full", "lines": ["建立统一队列并完成基线特征核对"]}
+  ]},
+  {"label": "阶段二　模型构建", "flow": [
+    {"id": "chain", "type": "row", "link": "chain", "boxes": [{"lines": ["特征筛选"]}, {"lines": ["模型训练"]}, {"lines": ["内部验证"]}]},
+    {"id": "ext", "type": "full", "lines": ["外部数据验证"]}
+  ]},
+  {"label": "阶段三　分析", "flow": [
+    {"id": "par2", "type": "row", "boxes": [{"lines": ["亚组分析"]}, {"lines": ["敏感性分析"]}]},
+    {"id": "par3", "type": "row", "boxes": [{"lines": ["风险预测"]}, {"lines": ["预后评估"]}, {"lines": ["决策曲线"]}]},
+    {"id": "out", "type": "full", "lines": ["形成可用于临床辅助决策的预测工具"], "fill": "out"}
+  ]}
+ ]}

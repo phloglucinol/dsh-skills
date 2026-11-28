@@ -1,0 +1,26 @@
+{
+  "canvas": {"width": 940, "font_size": 22, "print_width_cm": 14.65},
+  "stages": [
+    {
+      "label": "阶段一　样品准备",
+      "flow": [
+        {"id": "raw", "type": "row", "boxes": [
+          {"fit": true, "lines": ["天然产物提取物"]},
+          {"fit": true, "lines": ["化合物库"]},
+          {"lines": ["标准品与对照品", "统一编号后入库"]}
+        ]},
+        {"id": "pre", "type": "full", "lines": ["统一前处理，完成结构标准化与纯度核对"]}
+      ]
+    },
+    {
+      "label": "阶段二　活性筛选",
+      "flow": [
+        {"id": "active", "type": "gate", "text": "活性是否达到阈值？", "branches": [
+          {"label": "未达到", "lines": ["记录并归档"]},
+          {"label": "达到", "lines": ["进入构效关系研究"], "fill": "#EEF3E8"}
+        ]},
+        {"id": "list", "type": "full", "lines": ["形成候选化合物清单"], "fill": "out"}
+      ]
+    }
+  ]
+}

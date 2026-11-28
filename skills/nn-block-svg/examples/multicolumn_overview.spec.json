@@ -1,0 +1,315 @@
+{
+  "canvas": {
+    "font": 20,
+    "col_gap": 40,
+    "print_width_cm": 28.0
+  },
+  "styles": {
+    "io": "#F2DCDB",
+    "data": "#F3F3F4",
+    "enc": "#DCE9F7",
+    "norm": "#E2F0D9",
+    "ar": "#FDE9D9",
+    "rank": "#E7E6F3",
+    "exec": "#E4DFEC",
+    "out": "#D9EAD3",
+    "loss": "#FBE5D6",
+    "container": "#F3F3F4",
+    "gen": "#DBE8F7"
+  },
+  "columns": [
+    {
+      "id": "data",
+      "title": "① 数据：原始记录 → 样本",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "lit",
+          "style": "data",
+          "lines": [
+            "原始记录：输入 → 标注",
+            "自建集 · 公开集（数千条）"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "map",
+          "style": "data",
+          "lines": [
+            "统一格式与 ID 对齐（两级校验）"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "wt",
+          "style": "data",
+          "lines": [
+            "样本加权：可信 1 · 弱 0.5",
+            "未标注 ≠ 负例"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "edit",
+          "style": "io",
+          "lines": [
+            "标签 = 差分：增 / 删 / 改属性",
+            "一条样本 = 图的一处局部改动"
+          ],
+          "dims": "y ∈ R^512"
+        }
+      ],
+      "gap_after": 40
+    },
+    {
+      "id": "enc",
+      "title": "② 读：共享编码器（三份摘要）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "emb",
+          "style": "io",
+          "lines": [
+            "节点 152→256 · 边 19→128"
+          ]
+        },
+        {
+          "type": "plus",
+          "key": "cadd",
+          "left": "条件 c"
+        },
+        {
+          "type": "container",
+          "key": "body",
+          "label": "",
+          "items": [
+            {
+              "type": "box",
+              "key": "mp",
+              "style": "enc",
+              "lines": [
+                "边感知消息传递 ×4（节点看邻居）"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "n1",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "ga",
+              "style": "enc",
+              "lines": [
+                "全局注意力 ×2（8 头）"
+              ]
+            },
+            {
+              "type": "box",
+              "key": "n2",
+              "style": "norm",
+              "lines": [
+                "Add & Norm"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "box",
+          "key": "aux",
+          "style": "data",
+          "lines": [
+            "辅助头 节点 · 边 · 图分类"
+          ]
+        },
+        {
+          "type": "text",
+          "key": "hout",
+          "lines": [
+            "h_node · h_edge · h_G"
+          ],
+          "bold": true
+        }
+      ],
+      "gap_after": 48
+    },
+    {
+      "id": "arms",
+      "title": "③ 写与做：三个头比谁准，后处理把关",
+      "lane": "right",
+      "items": [
+        {
+          "type": "box",
+          "key": "enum",
+          "style": "rank",
+          "connect": "none",
+          "lines": [
+            "头③ 打分（备选）",
+            "枚举候选：类别 × 参数 × 取值"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "score",
+          "style": "rank",
+          "connect": "stub",
+          "lines": [
+            "MLP 打分，样本内 listwise 排序"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "dec",
+          "style": "ar",
+          "connect": "none",
+          "lines": [
+            "头② 自回归解码（基线）",
+            "decoder ×2，起始 = h_G + c"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "seq",
+          "style": "ar",
+          "connect": "stub",
+          "lines": [
+            "输出序列：类别 → 参数 → 取值"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "tok",
+          "style": "gen",
+          "connect": "none",
+          "lines": [
+            "头① 生成（主任务）",
+            "token = 三路摘要 + 查询块"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "vt",
+          "style": "gen",
+          "connect": "stub",
+          "lines": [
+            "解码网络（2× Transformer）",
+            "为何选它：小数据也训得动"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "proj",
+          "style": "exec",
+          "connect": "none",
+          "lines": [
+            "投影 → 候选输出 ×10"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "exec",
+          "style": "exec",
+          "connect": "stub",
+          "lines": [
+            "后处理：去重 · 约束，硬校验"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "cand",
+          "style": "out",
+          "lines": [
+            "输出结果（去重 · 排序）"
+          ]
+        }
+      ],
+      "gap_after": 56
+    },
+    {
+      "id": "train",
+      "title": "④ 训练与评估（样本加权）",
+      "lane": "left",
+      "items": [
+        {
+          "type": "box",
+          "key": "loss",
+          "style": "loss",
+          "lines": [
+            "损失：主任务 · 节点 · 边 · 排序 · 正则",
+            "权重 = 可信度 × 质量 × 覆盖"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "eval",
+          "style": "loss",
+          "lines": [
+            "top-1/2/3 · recovery@k",
+            "validity · 与基线同测试集"
+          ]
+        },
+        {
+          "type": "box",
+          "key": "gate",
+          "style": "out",
+          "lines": [
+            "门 G0：validity ≥ 90%",
+            "主任务 vs 基线降幅 ≤ 3pp"
+          ]
+        }
+      ]
+    }
+  ],
+  "residuals": [
+    {
+      "below": "enc.cadd",
+      "into": "enc.body.mp",
+      "enter": "enc.body.n1",
+      "side": -1
+    },
+    {
+      "below": "enc.body.n1",
+      "into": "enc.body.ga",
+      "enter": "enc.body.n2",
+      "side": -1
+    }
+  ],
+  "links": [
+    {
+      "from": "data.wt",
+      "to": "enc.emb",
+      "exit": "side"
+    },
+    {
+      "from": "enc.hout",
+      "to": [
+        "arms.tok",
+        "arms.dec",
+        "arms.enum"
+      ]
+    },
+    {
+      "from": [
+        "arms.score",
+        "arms.seq",
+        "arms.vt"
+      ],
+      "to": "arms.proj",
+      "side": "right"
+    },
+    {
+      "from": "arms.cand",
+      "to": "train.eval",
+      "exit": "side"
+    },
+    {
+      "from": "data.edit",
+      "to": "train.loss"
+    }
+  ]
+}

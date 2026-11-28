@@ -1,0 +1,17 @@
+# ~/.dsh 是 DSH 的运行时目录：凭据、会话、附件、备份、本地配置都在这里。
+# 规则：默认全部忽略，只有下面显式放行的内容才进仓库。
+# 往这里加新的放行项之前，先确认那份内容不含凭据、内网信息和未公开的研究内容。
+
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/skills/
+/skills/*
+# 自己写的通用制图 skill。第三方安装的 skill 各有上游仓库；带本机/项目信息的 skill 不公开。
+!/skills/nn-block-svg/
+!/skills/technical-roadmap-svg/
+
+# 运行产物
+__pycache__/
+*.pyc
