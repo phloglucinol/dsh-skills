@@ -35,15 +35,44 @@ metadata:
 
 ## 标准五步流程
 
-### 0. 环境准备
+### 0. 环境准备与依赖安装
 
-脚本依赖 `Python ≥ 3.9`、`opencv-python`、`numpy`、`scipy`、`scikit-image`、`matplotlib`。在非交互 shell 中先确认可用环境（例如 `decimer-local` 或任意含 `cv2 + skimage` 的环境）：
+`scripts/audit_figures.py` 全部 5 个子命令（`grid`、`panel-overlap`、`wb-audit`、`wound-gap`、`bar-check`）均纯本地 Python 运行，**无需额外系统级二进制工具**，仅依赖 `Python ≥ 3.9` 及 `requirements.txt` 中的 5 个科学计算包（`opencv-python-headless`、`numpy`、`scipy`、`scikit-image`、`matplotlib`）。
+
+#### 首次安装依赖（三选一，若本机已有含上述包的环境可跳过）
+
+```bash
+# 方式 1：推荐用独立虚拟环境 + pip（无头服务器优先装 opencv-python-headless，避免缺 libGL.so.1）
+python3 -m venv ~/.venvs/bio-figure-audit
+~/.venvs/bio-figure-audit/bin/pip install -r ~/.dsh/skills/bio-figure-audit/requirements.txt
+
+# 方式 2：使用 uv（最快）
+uv venv ~/.venvs/bio-figure-audit
+uv pip install --python ~/.venvs/bio-figure-audit/bin/python -r ~/.dsh/skills/bio-figure-audit/requirements.txt
+
+# 方式 3：使用 conda
+conda create -n bio-figure-audit python=3.10 -y
+conda run -n bio-figure-audit pip install -r ~/.dsh/skills/bio-figure-audit/requirements.txt
+```
+
+安装完成后运行自测验证全部 5 个子命令可用：
+
+```bash
+bash ~/.dsh/skills/bio-figure-audit/scripts/selftest.sh
+```
+
+#### 运行时自动定位解释器
+
+`selftest.sh --which-python` 会按顺序自动探测 `BIO_AUDIT_PYTHON` → `~/.venvs/bio-figure-audit` → 当前 `python3` → `conda` 各环境，返回第一个依赖齐全的 Python 路径：
 
 ```bash
 export PATH="$HOME/miniconda3/bin:$PATH"
 AUDIT_PY=$(bash ~/.dsh/skills/bio-figure-audit/scripts/selftest.sh --which-python)
 SCRIPT=~/.dsh/skills/bio-figure-audit/scripts/audit_figures.py
 ```
+
+- 如需强制指定解释器，先设置 `export BIO_AUDIT_PYTHON=/path/to/python`。
+- 若遇到 `ImportError: libGL.so.1`，卸载 `opencv-python` 并安装 `opencv-python-headless` 即可。
 
 ### 1. 打网格定位坐标（复合图必做）
 

@@ -9,6 +9,7 @@ find_python() {
   if [[ -n "${BIO_AUDIT_PYTHON:-}" ]]; then
     candidates+=("$BIO_AUDIT_PYTHON")
   fi
+  [[ -x "$HOME/.venvs/bio-figure-audit/bin/python" ]] && candidates+=("$HOME/.venvs/bio-figure-audit/bin/python")
   command -v python3 >/dev/null 2>&1 && candidates+=("$(command -v python3)")
   for base in "$HOME/miniconda3" "$HOME/anaconda3" "$HOME/mambaforge" "/opt/conda"; do
     [[ -x "$base/bin/python" ]] && candidates+=("$base/bin/python")
@@ -31,7 +32,9 @@ find_python() {
 PY="$(find_python || true)"
 if [[ -z "$PY" ]]; then
   echo "ERROR: No Python interpreter with cv2, numpy, scipy, scikit-image, matplotlib found." >&2
-  echo "Set BIO_AUDIT_PYTHON=/path/to/python or install: pip install opencv-python numpy scipy scikit-image matplotlib" >&2
+  echo "Install dependencies via:" >&2
+  echo "  python3 -m venv ~/.venvs/bio-figure-audit && ~/.venvs/bio-figure-audit/bin/pip install -r \"$(cd .. && pwd)/requirements.txt\"" >&2
+  echo "Or set BIO_AUDIT_PYTHON=/path/to/python." >&2
   exit 1
 fi
 

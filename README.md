@@ -14,13 +14,18 @@
 
 把 `skills/<名字>` 放进 DSH 的用户级 skill 目录（`~/.dsh/skills/`）或某个 agent 的 skill 目录即可：
 - 制图类（`nn-block-svg`、`technical-roadmap-svg`）：需要 Python ≥ 3.10 + Pillow，渲染 PNG 需要 Chrome / Chromium 和 Noto CJK 字体。
-- 取证类（`bio-figure-audit`）：需要 Python ≥ 3.9 + `opencv-python`、`numpy`、`scipy`、`scikit-image`、`matplotlib`。
+- 取证类（`bio-figure-audit`）：需要 Python ≥ 3.9 + `requirements.txt` 中的 5 个包（`opencv-python-headless`、`numpy`、`scipy`、`scikit-image`、`matplotlib`），无额外系统二进制依赖。
 
 装完跑一遍对应 `scripts/selftest.sh` 确认环境。
 
 ```bash
 git clone https://github.com/phloglucinol/dsh-skills.git
 cp -r dsh-skills/skills/* ~/.dsh/skills/
+
+# bio-figure-audit 首次安装 Python 依赖（若已有含 cv2+skimage 的环境可跳过）
+python3 -m venv ~/.venvs/bio-figure-audit
+~/.venvs/bio-figure-audit/bin/pip install -r ~/.dsh/skills/bio-figure-audit/requirements.txt
+
 bash ~/.dsh/skills/nn-block-svg/scripts/selftest.sh
 bash ~/.dsh/skills/bio-figure-audit/scripts/selftest.sh
 ```
