@@ -8,9 +8,10 @@
 !/LICENSE
 !/skills/
 /skills/*
-# 自己写的通用制图 skill。第三方安装的 skill 各有上游仓库；带本机/项目信息的 skill 不公开。
+# 自己写的通用科研 skill。第三方安装的 skill 各有上游仓库；带本机/项目信息的 skill 不公开。
 !/skills/nn-block-svg/
 !/skills/technical-roadmap-svg/
+!/skills/bio-figure-audit/
 
 # 运行产物
 __pycache__/
